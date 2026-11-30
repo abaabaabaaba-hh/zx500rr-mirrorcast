@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">500RR 投屏</string>
+    <string name="app_subtitle">安卓手机屏幕 → 张雪 500RR 仪表（亿连互联）</string>
+    <string name="label_host">仪表地址（手机连上 ZXMOTO 热点后自动填网关）</string>
+    <string name="label_quality">图像质量（低可减卡顿，高更清晰）</string>
+    <string name="btn_start">开始投屏</string>
+    <string name="btn_stop">停止投屏</string>
+    <string name="state_idle">未投屏</string>
+    <string name="state_connecting">正在连接仪表…</string>
+    <string name="state_running">投屏中</string>
+    <string name="label_log">运行日志</string>
+    <string name="hint_steps">使用步骤：① 仪表打开「手机互联」页 ② 手机连接仪表 Wi-Fi（ZXMOTO 开头）③ 点「开始投屏」并允许录屏 ④ 打开高德或其他 App，画面即同步到仪表。\n提示：投屏期间手机不会自动变暗，建议长亮+接充电；导航请提前下好离线地图（仪表热点无外网）。</string>
+</resources>
