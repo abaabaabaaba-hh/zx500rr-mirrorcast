@@ -1,7 +1,6 @@
 name: build-apk
 
-# 在 GitHub 托管的 Ubuntu 上编译安卓 APK（debug 签名，可直接安装）。
-on:
+# 鍦?GitHub 鎵樼鐨?Ubuntu 涓婄紪璇戝畨鍗?APK锛坉ebug 绛惧悕锛屽彲鐩存帴瀹夎锛夈€?on:
   workflow_dispatch:
   push:
     branches: [main]
@@ -15,32 +14,27 @@ jobs:
     timeout-minutes: 30
 
     steps:
-      - name: 检出源码
-        uses: actions/checkout@v4
+      - name: 妫€鍑烘簮鐮?        uses: actions/checkout@v4
 
-      - name: 安装 JDK 17
+      - name: 瀹夎 JDK 17
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
-
-      - name: 配置 Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: 安装 Gradle 8.10
+      - name: 瀹夎 Gradle 8.10
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.10.2'
 
-      - name: 编译 APK
+      - name: 缂栬瘧 APK
         run: gradle assembleRelease --no-daemon
 
-      - name: 整理产物
+      - name: 鏁寸悊浜х墿
         run: |
           cp app/build/outputs/apk/release/app-release.apk ZX500RR-MirrorCast.apk
           ls -lh ZX500RR-MirrorCast.apk
 
-      - name: 上传 artifact
+      - name: 涓婁紶 artifact
         uses: actions/upload-artifact@v4
         with:
           name: ZX500RR-MirrorCast-apk
@@ -48,7 +42,7 @@ jobs:
           if-no-files-found: error
           retention-days: 90
 
-      - name: 发布 Release
+      - name: 鍙戝竷 Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           RUN_NUM: ${{ github.run_number }}
@@ -56,5 +50,5 @@ jobs:
         run: |
           gh release create "build-${RUN_NUM}" ZX500RR-MirrorCast.apk \
             --title "ZX500RR MirrorCast build ${RUN_NUM}" \
-            --notes "安卓录屏投屏到张雪 500RR 仪表（Erya 亿连互联协议，JPEG 模式）。提交 ${SHA:0:7}。debug 签名可直接安装。" \
+            --notes "瀹夊崜褰曞睆鎶曞睆鍒板紶闆?500RR 浠〃锛圗rya 浜胯繛浜掕仈鍗忚锛孞PEG 妯″紡锛夈€傛彁浜?${SHA:0:7}銆俤ebug 绛惧悕鍙洿鎺ュ畨瑁呫€? \
             --target "$SHA"
