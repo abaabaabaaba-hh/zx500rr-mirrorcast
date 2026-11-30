@@ -77,8 +77,8 @@ class MainActivity : Activity() {
                     jpegQuality = p + 40
                     qualityView.text = "$jpegQuality%"
                 }
-                override fun onStartTracking(sb: SeekBar?) {}
-                override fun onStopTracking(sb: SeekBar?) {}
+                override fun onStartTrackingTouch(sb: SeekBar?) {}
+                override fun onStopTrackingTouch(sb: SeekBar?) {}
             })
         }
 
