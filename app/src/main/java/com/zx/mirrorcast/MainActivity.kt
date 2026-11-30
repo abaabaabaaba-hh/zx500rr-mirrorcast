@@ -2,20 +2,20 @@ package com.zx.mirrorcast
 
 import android.Manifest
 import android.app.Activity
-import android.app.NotificationManager
-import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
-import android.content.IntentFilter
 import android.content.pm.PackageManager
 import android.media.projection.MediaProjectionManager
+import android.net.ConnectivityManager
+import android.net.Network
+import android.net.NetworkCapabilities
 import android.net.wifi.WifiManager
 import android.os.Build
 import android.os.Bundle
 import android.text.method.ScrollingMovementMethod
 import android.widget.Button
 import android.widget.EditText
-import android.widget.LinearLayout
+import android.widget.ScrollView
 import android.widget.SeekBar
 import android.widget.TextView
 import android.widget.Toast
@@ -30,19 +30,11 @@ class MainActivity : Activity() {
     private lateinit var hostEdit: EditText
     private lateinit var stateView: TextView
     private lateinit var logView: TextView
+    private lateinit var scroll: ScrollView
     private lateinit var startBtn: Button
     private lateinit var qualityView: TextView
     private var jpegQuality = 75
     private var pendingGatewayFound = false
-
-    private val stateReceiver = object : BroadcastReceiver() {
-        override fun onReceive(context: Context?, intent: Intent?) {
-            if (intent?.action == "com.zx.mirrorcast.STATE") {
-                stateView.text = intent.getStringExtra("state") ?: ""
-                refreshButton()
-            }
-        }
-    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -51,11 +43,16 @@ class MainActivity : Activity() {
         hostEdit = findViewById(R.id.host)
         stateView = findViewById(R.id.state)
         logView = findViewById(R.id.log)
+        scroll = findViewById(R.id.scroll)
         startBtn = findViewById(R.id.btn_start)
         qualityView = findViewById(R.id.quality_val)
 
+        // scroll view id added to layout in this version
         logView.movementMethod = ScrollingMovementMethod()
-        ScreenCastService.onLog = { runOnUiThread { appendLog(it) } }
+
+        // 静态回调接收日志与状态（不用广播：Android 14+ 动态注册广播必须声明导出标志，易踩坑闪退）
+        ScreenCastService.onLog = { line -> runOnUiThread { appendLog(line) } }
+        ScreenCastService.onState = { s -> runOnUiThread { stateView.text = s; refreshButton() } }
 
         // 预填当前 Wi-Fi 网关（连接 ZXMOTO 热点后通常为 192.168.21.1）
         val gw = currentGateway()
@@ -84,7 +81,7 @@ class MainActivity : Activity() {
 
         startBtn.setOnClickListener {
             if (ScreenCastService.running) {
-                sendServiceIntent(stop = true)
+                startService(Intent(this, ScreenCastService::class.java).putExtra("stop", true))
             } else {
                 if (hostEdit.text.isNullOrBlank()) {
                     toast("请先填写仪表地址"); return@setOnClickListener
@@ -94,12 +91,11 @@ class MainActivity : Activity() {
         }
 
         refreshButton()
-        registerReceiver(stateReceiver, IntentFilter("com.zx.mirrorcast.STATE"))
     }
 
     override fun onDestroy() {
-        unregisterReceiver(stateReceiver)
         ScreenCastService.onLog = null
+        ScreenCastService.onState = null
         super.onDestroy()
     }
 
@@ -130,19 +126,36 @@ class MainActivity : Activity() {
             toast("未授权录屏，无法投屏")
             return
         }
+        val wifiNet = findWifiNetwork()
+        if (wifiNet == null) {
+            appendLog("[提示] 当前未连 Wi-Fi，或未授权找到可用网络")
+        }
         val svc = Intent(this, ScreenCastService::class.java)
             .putExtra(ScreenCastService.EXTRA_RESULT_CODE, resultCode)
             .putExtra(ScreenCastService.EXTRA_PROJECTION_DATA, data)
             .putExtra(ScreenCastService.EXTRA_HOST, hostEdit.text.toString().trim())
             .putExtra(ScreenCastService.EXTRA_QUALITY, jpegQuality)
+        wifiNet?.let { svc.putExtra(ScreenCastService.EXTRA_NETWORK, it) }
         if (Build.VERSION.SDK_INT >= 26) startForegroundService(svc) else startService(svc)
         stateView.text = getString(R.string.state_connecting)
         refreshButton()
     }
 
-    private fun sendServiceIntent(stop: Boolean) {
-        val svc = Intent(this, ScreenCastService::class.java).putExtra("stop", stop)
-        startService(svc)
+    /**
+     * 找 Wi-Fi 网络（不要求有外网——仪表热点恰恰没有外网）。
+     * 拿到后把它传给投屏服务：投屏 socket 绑到 Wi-Fi，手机其余流量继续走蜂窝。
+     */
+    private fun findWifiNetwork(): Network? {
+        return try {
+            val cm = getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
+            cm.allNetworks.firstOrNull { net ->
+                runCatching {
+                    cm.getNetworkCapabilities(net)?.hasTransport(NetworkCapabilities.TRANSPORT_WIFI)
+                }.getOrDefault(false) == true
+            }
+        } catch (e: Exception) {
+            null
+        }
     }
 
     private fun refreshButton() {
@@ -166,8 +179,7 @@ class MainActivity : Activity() {
 
     private fun appendLog(line: String) {
         logView.append(if (logView.text.isEmpty()) line else "\n$line")
-        val sb = (logView.parent.parent as? android.widget.ScrollView)
-        sb?.post { sb.fullScroll(android.view.View.FOCUS_DOWN) }
+        scroll.post { scroll.fullScroll(android.view.View.FOCUS_DOWN) }
     }
 
     private fun toast(msg: String) = Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
