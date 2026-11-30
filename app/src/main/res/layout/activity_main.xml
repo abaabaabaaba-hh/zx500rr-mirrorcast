@@ -26,6 +26,76 @@
             android:textSize="13sp"
             android:paddingBottom="16dp" />
 
+        <!-- 配对区 -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/label_pair_title"
+            android:textSize="15sp"
+            android:textStyle="bold"
+            android:paddingBottom="6dp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/label_pair_hint"
+            android:textSize="12sp"
+            android:paddingBottom="6dp" />
+
+        <EditText
+            android:id="@+id/qr_text"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:inputType="textMultiLine"
+            android:minLines="2"
+            android:textSize="13sp"
+            android:hint="@string/hint_qr_paste"
+            android:paddingBottom="8dp" />
+
+        <Button
+            android:id="@+id/btn_parse"
+            android:layout_width="match_parent"
+            android:layout_height="44dp"
+            android:text="@string/btn_parse"
+            android:textSize="14sp"
+            android:layout_marginBottom="8dp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/label_ssid"
+            android:textSize="13sp" />
+
+        <EditText
+            android:id="@+id/ssid"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:inputType="text"
+            android:hint="ZXMOTO-xxxxxx"
+            android:paddingBottom="8dp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/label_password"
+            android:textSize="13sp" />
+
+        <EditText
+            android:id="@+id/password"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:inputType="textPassword"
+            android:hint="------"
+            android:paddingBottom="8dp" />
+
+        <Button
+            android:id="@+id/btn_connect"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:text="@string/btn_connect"
+            android:textSize="15sp"
+            android:layout_marginBottom="16dp" />
+
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -66,9 +136,9 @@
                 android:id="@+id/quality_val"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="75%"
                 android:minWidth="44dp"
-                android:gravity="end" />
+                android:gravity="end"
+                android:text="75%" />
         </LinearLayout>
 
         <Button
