@@ -36,6 +36,7 @@ class ScreenCastService : Service() {
         const val EXTRA_RESULT_CODE = "result_code"
         const val EXTRA_PROJECTION_DATA = "projection_data"
         const val EXTRA_HOST = "host"
+        const val EXTRA_NETWORK = "network"
         const val EXTRA_QUALITY = "quality"
 
         const val CHAN_ID = "zxcast"
@@ -45,7 +46,14 @@ class ScreenCastService : Service() {
             private set
         @JvmStatic var lastLog: String = ""
             private set
+        @JvmStatic var lastState: String = ""
+            private set
         var onLog: ((String) -> Unit)? = null
+        var onState: ((String) -> Unit)? = null
+            set(value) {
+                field = value
+                value?.invoke(lastState)
+            }
     }
 
     private var projection: MediaProjection? = null
@@ -73,6 +81,8 @@ class ScreenCastService : Service() {
         @Suppress("DEPRECATION")
         val data = intent.getParcelableExtra<android.content.Intent>(EXTRA_PROJECTION_DATA)
         val host = intent.getStringExtra(EXTRA_HOST) ?: "192.168.21.1"
+        @Suppress("DEPRECATION")
+        val net = intent.getParcelableExtra<android.net.Network>(EXTRA_NETWORK)
         jpegQuality = intent.getIntExtra(EXTRA_QUALITY, 75)
 
         if (code == Int.MIN_VALUE || data == null) {
@@ -82,7 +92,7 @@ class ScreenCastService : Service() {
         }
 
         running = true
-        Thread({ runCast(code, data, host) }, "cast-main").start()
+        Thread({ runCast(code, data, host, net) }, "cast-main").start()
         return START_NOT_STICKY
     }
 
@@ -117,7 +127,7 @@ class ScreenCastService : Service() {
 
     // ---------------- 投屏主流程 ----------------
 
-    private fun runCast(code: Int, data: android.content.Intent, host: String) {
+    private fun runCast(code: Int, data: android.content.Intent, host: String, net: android.net.Network?) {
         var p: MediaProjection? = null
         try {
             val mpm = getSystemService(Context.MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
@@ -131,7 +141,7 @@ class ScreenCastService : Service() {
             }, Handler(mainLooper))
 
             log("连接仪表 $host …")
-            val c = EryaClient(host, log = { log(it) })
+            val c = EryaClient(host, net = net, log = { log(it) })
             client = c
             val params = c.start(targetW, targetH)
             targetW = params.width
@@ -139,6 +149,11 @@ class ScreenCastService : Service() {
             log("按仪表要求输出 ${targetW}x${targetH}")
 
             buildCapture(p, targetW, targetH)
+            if (net != null) {
+                log("已绑定 Wi-Fi 网络：投屏走仪表热点，手机其余流量走移动数据")
+            } else {
+                log("未检测到 Wi-Fi 网络，投屏走默认网络（如连不上请确认已连 ZXMOTO 热点）")
+            }
             log("投屏已启动——现在去开高德/任意 App，画面会同步到仪表")
             broadcastState(getString(R.string.state_running))
 
@@ -263,6 +278,7 @@ class ScreenCastService : Service() {
     }
 
     private fun broadcastState(state: String) {
-        sendBroadcast(Intent("com.zx.mirrorcast.STATE").putExtra("state", state))
+        lastState = state
+        onState?.invoke(state)
     }
 }
