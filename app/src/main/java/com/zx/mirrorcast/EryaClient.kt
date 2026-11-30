@@ -172,7 +172,7 @@ class EryaClient(
             if (control) controlLoop(dis) else videoLoop(dis)
         } catch (e: Exception) {
             if (!closed.get()) {
-                log("$name通道断开：${e.message}")
+                log("${name}通道断开：${e.message}")
                 fail(e as? IOException ?: IOException(e))
             }
         }
@@ -181,16 +181,16 @@ class EryaClient(
     /** 控制通道：'E','Y' 大端长度头 JSON 帧。 */
     private fun controlLoop(dis: DataInputStream) {
         while (!closed.get()) {
-            val head = readWithTimeout(dis, 2, timeoutMs = 2000) ?: continue
+            val head = readWithTimeout(dis, ByteArray(2), timeoutMs = 2000) ?: continue
             if (!(head[0] == 0x45.toByte() && head[1] == 0x59.toByte())) continue  // 粘包容错
             val lens = ByteArray(8)
-            if (!readWithTimeout(dis, lens, timeoutMs = 5000)) continue
+            if (readWithTimeout(dis, lens, timeoutMs = 5000) == null) continue
             var jsonLen = 0; var extraLen = 0
             for (i in 0..3) jsonLen = (jsonLen shl 8) or (lens[i].toInt() and 0xFF)
             for (i in 4..7) extraLen = (extraLen shl 8) or (lens[i].toInt() and 0xFF)
             if (jsonLen <= 0 || jsonLen > 65536 || extraLen > EryaProtocol.MAX_PAYLOAD) continue
             val body = ByteArray(jsonLen)
-            if (!readWithTimeout(dis, body, timeoutMs = 5000)) continue
+            if (readWithTimeout(dis, body, timeoutMs = 5000) == null) continue
             if (extraLen > 0) {
                 val extra = ByteArray(extraLen)
                 readWithTimeout(dis, extra, timeoutMs = 5000)
