@@ -17,11 +17,15 @@ import kotlin.concurrent.withLock
  * Erya 仪表会话（JPEG 模式，ack 节流）。
  * 时序对齐 CarWithin EryaConnection：
  *   连控制 11113 → 连视频 11111 → 循环发 start(fn=4) 等 OK → timeSync → ack 节流发 fn=7 → 关闭发 fn=5
+ *
+ * @param net 指定 Wi-Fi Network（仪表热点无外网时，把投屏 socket 绑到 Wi-Fi 网络上；
+ *            系统默认网络保持蜂窝，手机其余 App 正常上网。null = 用默认网络）
  */
 class EryaClient(
     private val host: String,
     private val videoPort: Int = 11111,
     private val controlPort: Int = 11113,
+    private val net: android.net.Network? = null,
     private val log: (String) -> Unit
 ) {
     companion object {
@@ -135,7 +139,11 @@ class EryaClient(
         val name = if (isControl) "控制" else "画面"
         for (attempt in 1..3) {
             if (closed.get()) throw IOException("会话已关闭")
-            val s = Socket()
+            // 绑定到指定 Wi-Fi 网络：仪表热点无外网时系统默认网络是蜂窝，
+            // 普通 Socket() 会走蜂窝路由连不上 192.168.21.x，必须用 Wi-Fi 网络的 socketFactory
+            val s = if (net != null) {
+                try { net.socketFactory.createSocket() } catch (e: Exception) { Socket() }
+            } else Socket()
             log("连接${name}通道 $host:$port（第 $attempt 次）")
             try {
                 s.connect(InetSocketAddress(host, port), 4000)
