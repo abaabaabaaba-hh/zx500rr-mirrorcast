@@ -1,0 +1,60 @@
+name: build-apk
+
+# 在 GitHub 托管的 Ubuntu 上编译安卓 APK（debug 签名，可直接安装）。
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: 检出源码
+        uses: actions/checkout@v4
+
+      - name: 安装 JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: 配置 Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: 安装 Gradle 8.10
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.10.2'
+
+      - name: 编译 APK
+        run: gradle assembleRelease --no-daemon
+
+      - name: 整理产物
+        run: |
+          cp app/build/outputs/apk/release/app-release.apk ZX500RR-MirrorCast.apk
+          ls -lh ZX500RR-MirrorCast.apk
+
+      - name: 上传 artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ZX500RR-MirrorCast-apk
+          path: ZX500RR-MirrorCast.apk
+          if-no-files-found: error
+          retention-days: 90
+
+      - name: 发布 Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RUN_NUM: ${{ github.run_number }}
+          SHA: ${{ github.sha }}
+        run: |
+          gh release create "build-${RUN_NUM}" ZX500RR-MirrorCast.apk \
+            --title "ZX500RR MirrorCast build ${RUN_NUM}" \
+            --notes "安卓录屏投屏到张雪 500RR 仪表（Erya 亿连互联协议，JPEG 模式）。提交 ${SHA:0:7}。debug 签名可直接安装。" \
+            --target "$SHA"
