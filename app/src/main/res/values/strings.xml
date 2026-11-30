@@ -2,7 +2,14 @@
 <resources>
     <string name="app_name">500RR 投屏</string>
     <string name="app_subtitle">安卓手机屏幕 → 张雪 500RR 仪表（亿连互联）</string>
-    <string name="label_host">仪表地址（手机连上 ZXMOTO 热点后自动填网关）</string>
+    <string name="label_pair_title">第一步 · 配对连接仪表 Wi-Fi</string>
+    <string name="label_pair_hint">用微信「扫一扫」扫仪表投屏二维码，把识别出的文本粘贴到下面，点解析自动填密码；也可手动输入。</string>
+    <string name="hint_qr_paste">粘贴二维码识别出的文本</string>
+    <string name="btn_parse">解析二维码文本</string>
+    <string name="label_ssid">热点名称（SSID）</string>
+    <string name="label_password">热点密码</string>
+    <string name="btn_connect">连接仪表 Wi-Fi</string>
+    <string name="label_host">第二步 · 仪表地址（连上热点后自动填网关）</string>
     <string name="label_quality">图像质量（低可减卡顿，高更清晰）</string>
     <string name="btn_start">开始投屏</string>
     <string name="btn_stop">停止投屏</string>
@@ -10,5 +17,5 @@
     <string name="state_connecting">正在连接仪表…</string>
     <string name="state_running">投屏中</string>
     <string name="label_log">运行日志</string>
-    <string name="hint_steps">使用步骤：① 仪表打开「手机互联」页 ② 手机连接仪表 Wi-Fi（ZXMOTO 开头热点）③ 点「开始投屏」并允许录屏 ④ 打开高德或其他 App，画面即同步到仪表。\n\n关于网络：投屏流量自动绑定 Wi-Fi，手机其余流量继续走移动数据，导航在线功能不受影响。\n弹「WLAN 无法访问互联网」时选「保持连接」，并在 WLAN 设置里对该热点关闭「自动切换网络」类开关。\n建议：投屏时手机长亮+接充电。</string>
+    <string name="hint_steps">使用步骤：① 仪表打开「手机互联」页 ② 在上面粘贴仪表二维码文本并连接 ③ 点「开始投屏」并允许录屏 ④ 打开高德或其他 App，画面即同步到仪表。\n\n关于网络：投屏流量自动绑定仪表 Wi-Fi，手机其余流量继续走移动数据，在线导航不受影响。弹「WLAN 无法访问互联网」时选「保持连接」。\n建议：投屏时手机长亮+接充电。</string>
 </resources>
